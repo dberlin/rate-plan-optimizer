@@ -1,0 +1,67 @@
+# Georgia Power residential tariff data, effective with June 2026 bills.
+#
+# Sources (fetched 2026-06-12; the un-yeared URLs always hold the current
+# revision):
+#   TOU-OA-15:    https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/tou-oa.pdf
+#   TOU-RD-12:    https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/tou-rd.pdf
+#   TOU-REO-19:   https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/tou-reo.pdf
+#   FCR-27:       https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/fcr.pdf
+#   TOU-FCR-7:    https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/tou-fcr.pdf
+#   TOU-FCR-TP-5: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/tou-fcr-tp.pdf
+#   R-30 tiers and rider percentages: GA PSC bill calculator,
+#   https://psc.ga.gov/utilities/electric/georgia-power-bill-calculator/
+#
+# Schema (rates $/kWh, demand $/kW on the month's highest 60-minute grid
+# draw in ANY hour, percentages as fractions):
+#   summer_months          months billed at summer rates; the rest is winter
+#   on_peak_hours          hours billed on-peak (summer weekdays only)
+#   super_off_peak_hours   hours of the "super" rate window, every day
+#   off_peak_holidays      "MM-DD" dates or "labor-day" (first Monday of
+#                          September), billed off-peak
+#   riders                 charges added to every plan's bill:
+#                          bill = (energy + demand + basic)*(1+dsm+eccr)
+#                                 *(1+franchise) + fuel*(1+franchise)
+#   plans.<key>            a TOU plan: on_peak/off_peak[/super_off_peak]
+#                          energy rates, optional demand charge, optional
+#                          per-period "fuel" rider (omit "fuel" for the
+#                          flat seasonal fuel_flat)
+#   tiered_plan            optional default tiered plan (no TOU spread, so a
+#                          battery cannot arbitrage it; rate_compare only)
+
+summer_months: [6, 7, 8, 9]          # Jun-Sep
+on_peak_hours: [14, 15, 16, 17, 18]  # 2pm-7pm
+super_off_peak_hours: [23, 0, 1, 2, 3, 4, 5, 6]  # 11pm-7am
+off_peak_holidays: ["07-04", "labor-day"]
+
+riders:
+  basic_per_day: 0.4603              # $/day basic service charge, all plans
+  fuel_flat: {summer: 0.038069, winter: 0.038561}  # FCR-27
+  dsm_pct: 0.011969                  # Demand Side Management, of base bill
+  eccr_pct: 0.130205                 # Environmental Compliance, of base bill
+  franchise_pct: {in_city: 0.030843, out_of_city: 0.011995}
+
+plans:
+  overnight_advantage:               # TOU-OA-15
+    title: "Overnight Advantage (TOU-OA-15)"
+    on_peak: 0.303495
+    off_peak: 0.103598
+    super_off_peak: 0.022272
+    fuel: {on_peak: 0.052269, off_peak: 0.038690, super_off_peak: 0.034747}  # TOU-FCR-TP-5
+  smart_usage:                       # TOU-RD-12; flat FCR fuel per its page
+    title: "Smart Usage (TOU-RD-12)"
+    on_peak: 0.145620
+    off_peak: 0.015569
+    demand: 12.44
+  nights_weekends:                   # TOU-REO-19
+    title: "Nights & Weekends (TOU-REO-19)"
+    on_peak: 0.303495
+    off_peak: 0.077702
+    fuel: {on_peak: 0.052269, off_peak: 0.037441}  # TOU-FCR-7
+
+tiered_plan:                         # R-30
+  title: "Standard (R-30)"
+  summer_tiers:
+    - {kwh: 650, rate: 0.087738}
+    - {kwh: 350, rate: 0.145738}
+    - {rate: 0.150828}               # everything over 1000 kWh
+  winter_rate: 0.082116

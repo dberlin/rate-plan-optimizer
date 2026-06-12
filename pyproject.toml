@@ -1,0 +1,23 @@
+[project]
+name = "power-optimizer"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "cplex>=22.2.0.0",
+    "cvc5>=1.3.4",
+    "docplex>=2.32.264",
+    "gurobipy>=13.0.2",
+    "highspy>=1.14.0",
+    "joblib>=1.4.0",
+    "mosek>=11.2.2",
+    "openpyxl>=3.1.5",
+    "pybind11>=3.0.4",
+    "pymoo>=0.6.1.6",
+    "pyomo>=6.10.1",
+    "pyscipopt>=6.2.1",
+    "pyyaml>=6.0.3",
+    "setuptools>=82.0.1",
+    "z3-solver>=4.16.0.0",
+]
